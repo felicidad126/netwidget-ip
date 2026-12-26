@@ -1,0 +1,44 @@
+name: NetWidget
+options:
+  bundleIdPrefix: id.netwidget
+  deploymentTarget:
+    iOS: "18.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1"
+targets:
+  NetWidget:
+    type: application
+    platform: iOS
+    sources: [App, Core, System]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: id.netwidget.app
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: Generated/App-Info.plist
+      properties:
+        CFBundleDisplayName: Info Jaringan
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+    dependencies:
+      - target: NetWidgetExtension
+  NetWidgetExtension:
+    type: app-extension
+    platform: iOS
+    sources: [Widget, Core, System]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: id.netwidget.app.widget
+    info:
+      path: Generated/Widget-Info.plist
+      properties:
+        CFBundleDisplayName: Info Jaringan
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension

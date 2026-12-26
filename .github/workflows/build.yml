@@ -1,0 +1,33 @@
+name: Build IPA
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tes logika
+        run: swift test
+      - name: Buat proyek Xcode
+        run: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Build tanpa tanda tangan
+        run: |
+          xcodebuild -project NetWidget.xcodeproj -scheme NetWidget -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - name: Kemas IPA
+        run: |
+          mkdir -p out/Payload
+          cp -R build/Build/Products/Release-iphoneos/NetWidget.app out/Payload/
+          test -d out/Payload/NetWidget.app/PlugIns/NetWidgetExtension.appex
+          cd out && zip -qry InfoJaringan.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: InfoJaringan
+          path: out/InfoJaringan.ipa
+          if-no-files-found: error
