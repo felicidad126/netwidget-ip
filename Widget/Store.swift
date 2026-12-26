@@ -24,7 +24,13 @@ actor Store {
     var lastTest: SpeedResult? { load("speedTest") }
     var lastTestFailed: Bool { defaults.bool(forKey: "speedTestFailed") }
 
+    private var testing = false
+
+    /// Ketukan berulang diabaikan selama tes berjalan supaya kuota tidak terpakai berkali-kali.
     func runSpeedTest() async {
+        guard !testing else { return }
+        testing = true
+        defer { testing = false }
         do {
             save(try await SpeedTest.run(), "speedTest")
             defaults.set(false, forKey: "speedTestFailed")
